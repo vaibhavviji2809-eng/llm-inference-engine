@@ -22,7 +22,7 @@ This project is being developed in phases so the repo shows clear technical prog
 
 Note:
 
-- the code is implemented, but local execution still requires a CUDA-enabled machine
+- GPU timings and numerical checks are recorded in the [benchmark report](../benchmarks/results/latest_report.md)
 
 ### Phase 3: KV Cache
 
@@ -90,6 +90,11 @@ Note:
 - cache hit rate
 - VRAM usage when available
 
-## Next Up
+## Benchmark Results
 
-The implementation phases are complete. The only remaining work is to capture real CUDA benchmark numbers on a GPU machine and fold those measurements into the report.
+The [latest report](../benchmarks/results/latest_report.md) includes measured RTX 5070
+timings for naive and tiled matrix multiplication, row-wise softmax, and causal attention
+with output projection. It also includes PyTorch GPU matrix multiplication and attention
+baselines. The GPU measurements use NVRTC to compile the device code.
+
+Full-stack TensorRT and vLLM comparisons are follow-up experiments.

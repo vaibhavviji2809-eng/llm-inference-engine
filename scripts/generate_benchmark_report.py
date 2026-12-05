@@ -171,6 +171,23 @@ def render_markdown(report: dict[str, Any]) -> str:
     quant_rows = report["quantization"]["results"]
     attention_rows = report["attention"]["results"]
     batching = report["batching"]
+    cuda_section = ""
+    if cuda := report.get("cuda_kernels"):
+        rows = "\n".join(
+            f"| {row['method']} | {row['shape']} | {row['milliseconds']:.4f} | {row['max_abs_error']:.3g} |"
+            for row in cuda["results"]
+        )
+        cuda_section = f"""## CUDA Kernels
+
+{cuda['gpu']}, NVRTC {cuda['nvrtc']}. Mean GPU event time across {cuda['timed_runs']} runs
+after {cuda['warmup_runs']} warmup runs. Inputs and outputs stayed on the GPU during timing.
+All results passed numerical comparisons with CPU NumPy or PyTorch references.
+
+| Method | Shape | Milliseconds | Max absolute error |
+| --- | --- | ---: | ---: |
+{rows}
+
+"""
     return f"""# Benchmark Report
 
 Generated automatically for the current local environment.
@@ -180,6 +197,7 @@ Generated automatically for the current local environment.
 - Python: `{report["environment"]["python"]}`
 - PyTorch: `{report["environment"]["torch"]}`
 - CUDA available: `{report["environment"]["cuda_available"]}`
+- Model and Python benchmark device: `cpu`
 - Platform: `{report["environment"]["platform"]}`
 
 ## KV Cache
@@ -219,10 +237,9 @@ Batching metadata:
 | {attention_rows[0]["method"]} | {attention_rows[0]["milliseconds"]:.4f} | {attention_rows[0]["tokens_per_second"]:.2f} | {attention_rows[0]["estimated_memory_bytes"]} |
 | {attention_rows[1]["method"]} | {attention_rows[1]["milliseconds"]:.4f} | {attention_rows[1]["tokens_per_second"]:.2f} | {attention_rows[1]["estimated_memory_bytes"]} |
 
-## Notes
+{cuda_section}## Notes
 
 - KV cache and batching are measured on the current tiny checkpoint.
-- CUDA kernel execution is not included in this report because this machine does not have a CUDA runtime.
 - Batched decoding now uses per-request KV cache state grouped by matching cache lengths.
 """
 
@@ -249,6 +266,11 @@ def main() -> None:
     parser.add_argument("--attention-heads", type=int, default=4)
     parser.add_argument("--attention-block-size", type=int, default=32)
     parser.add_argument("--attention-repeats", type=int, default=10)
+    parser.add_argument(
+        "--cuda-kernels",
+        action="store_true",
+        help="Include device-code benchmarks using CuPy and NVRTC.",
+    )
     parser.add_argument(
         "--json-out",
         type=Path,
@@ -295,6 +317,11 @@ def main() -> None:
             repeats=args.attention_repeats,
         ),
     }
+
+    if args.cuda_kernels:
+        from scripts.benchmark_cuda import collect_cuda_report
+
+        report["cuda_kernels"] = collect_cuda_report()
 
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.markdown_out.parent.mkdir(parents=True, exist_ok=True)

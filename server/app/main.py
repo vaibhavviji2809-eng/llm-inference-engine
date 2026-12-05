@@ -205,8 +205,9 @@ def stream(request: GenerateRequest) -> StreamingResponse:
 
     async def event_stream():
         for chunk in chunks:
-            yield f"data: {chunk}\\n\\n"
-        yield "data: [DONE]\\n\\n"
+            data_lines = "\n".join(f"data: {line}" for line in chunk.split("\n"))
+            yield f"{data_lines}\n\n"
+        yield "data: [DONE]\n\n"
 
     metrics_store.record_request(
         {

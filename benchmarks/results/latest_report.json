@@ -1,26 +1,40 @@
 {
   "environment": {
-    "python": "3.11.0",
-    "torch": "2.9.0+cpu",
-    "cuda_available": false,
-    "platform": "Windows-10-10.0.26200-SP0"
+    "python": "3.12.16",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "platform": "Windows-11-10.0.26300-SP0"
   },
   "kv_cache": {
     "prompt": "Hello",
-    "sample_tokens": 8,
-    "repeats": 3,
+    "sample_tokens": 16,
+    "repeats": 5,
     "results": [
       {
         "method": "full_recompute",
-        "seconds": 0.025582266667091364,
-        "tokens_per_second": 312.7166214044308,
-        "sample": "Hello how are"
+        "seconds": 0.007779499993193895,
+        "tokens_per_second": 2056.687449578769,
+        "sample": "Hello how are you.\nHe",
+        "cache_hits": 0,
+        "cache_misses": 16,
+        "cache_hit_rate": 0.0,
+        "gpu_available": true,
+        "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "vram_allocated_mb": 0.0,
+        "vram_reserved_mb": 0.0
       },
       {
         "method": "kv_cache",
-        "seconds": 0.02428133333281342,
-        "tokens_per_second": 329.47119873309936,
-        "sample": "Hello how are"
+        "seconds": 0.007871540007181465,
+        "tokens_per_second": 2032.6391005321289,
+        "sample": "Hello how are you.\nHe",
+        "cache_hits": 16,
+        "cache_misses": 0,
+        "cache_hit_rate": 1.0,
+        "gpu_available": true,
+        "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "vram_allocated_mb": 0.0,
+        "vram_reserved_mb": 0.0
       }
     ]
   },
@@ -31,65 +45,154 @@
       "Hello there",
       "Hello how are"
     ],
-    "sample_tokens": 8,
-    "repeats": 3,
+    "sample_tokens": 16,
+    "repeats": 5,
     "results": [
       {
         "method": "serial_kv_cache",
-        "seconds": 0.1191765333339087,
-        "tokens_per_second": 268.50923671644676,
+        "seconds": 0.032450660003814844,
+        "tokens_per_second": 1972.224909831611,
         "samples": [
-          "Hello how are",
-          "Hello how are you",
-          "Hello there how are",
-          "Hello how are you.\nHe"
-        ]
+          "Hello how are you.\nHe",
+          "Hello how are you.\nHello ",
+          "Hello there how are you.\nHe",
+          "Hello how are you.\nHello how "
+        ],
+        "avg_batch_size": 1.0,
+        "cache_hits": 64,
+        "cache_misses": 0,
+        "cache_hit_rate": 1.0,
+        "speedup_vs_batched": null
       },
       {
         "method": "batched_kv_cache",
-        "seconds": 0.21085143333281545,
-        "tokens_per_second": 151.76562707776358,
-        "steps": 32,
+        "seconds": 0.04578241999261081,
+        "tokens_per_second": 1397.9164930628278,
+        "speedup_vs_serial": 0.7088017629704222,
+        "avg_batch_size": 1,
+        "max_batch_size": 1,
+        "cache_rebuilds": 34,
+        "prefill_groups": 4,
+        "decode_groups": 26,
+        "cache_hits": 26,
+        "cache_misses": 38,
+        "cache_hit_rate": 0.40625,
+        "steps": 64,
         "samples": [
-          "Hello how are",
-          "Hello how are you",
-          "Hello there how are",
-          "Hello how are you.\nHe"
+          "Hello how are you.\nHe",
+          "Hello how are you.\nHello ",
+          "Hello there how are you.\nHe",
+          "Hello how are you.\nHello how "
         ]
       }
     ]
   },
   "quantization": {
     "prompt": "Hello",
-    "sample_tokens": 8,
-    "repeats": 3,
+    "sample_tokens": 16,
+    "repeats": 5,
     "results": [
       {
         "type": "FP32",
         "memory_mib": 0.265625,
-        "seconds": 0.032230266666980846,
-        "tokens_per_second": 248.21389418399733,
-        "loss": 0.20303726196289062,
-        "sample": "Hello how are",
+        "seconds": 0.007806859991978854,
+        "tokens_per_second": 2049.479562389895,
+        "loss": 0.20303727686405182,
+        "sample": "Hello how are you.\nHe",
         "loss_delta": 0.0
       },
       {
         "type": "FP16",
         "memory_mib": 0.1328125,
-        "seconds": 0.04731840000022203,
-        "tokens_per_second": 169.0674240879333,
-        "loss": 0.2030017077922821,
-        "sample": "Hello how are",
-        "loss_delta": -3.555417060852051e-05
+        "seconds": 0.012318600004073232,
+        "tokens_per_second": 1298.848894737185,
+        "loss": 0.20299981534481049,
+        "sample": "Hello how are you.\nHe",
+        "loss_delta": -3.746151924133301e-05
       },
       {
         "type": "INT8",
         "memory_mib": 0.07085418701171875,
-        "seconds": 0.04174456666684515,
-        "tokens_per_second": 191.64170666439932,
-        "loss": 0.2022889256477356,
-        "sample": "Hello how are",
-        "loss_delta": -0.0007483363151550293
+        "seconds": 0.008905860001686961,
+        "tokens_per_second": 1796.569898580177,
+        "loss": 0.20228888094425201,
+        "sample": "Hello how are you.\nHe",
+        "loss_delta": -0.0007483959197998047
+      }
+    ]
+  },
+  "attention": {
+    "batch_size": 2,
+    "seq_len": 64,
+    "d_model": 64,
+    "heads": 4,
+    "block_size": 32,
+    "results": [
+      {
+        "method": "naive_attention",
+        "milliseconds": 0.23037000210024416,
+        "tokens_per_second": 555627.8978731856,
+        "estimated_memory_bytes": 131072,
+        "output_shape": [
+          2,
+          64,
+          64
+        ]
+      },
+      {
+        "method": "flash_attention",
+        "milliseconds": 0.37119999760761857,
+        "tokens_per_second": 344827.588429308,
+        "estimated_memory_bytes": 65536,
+        "output_shape": [
+          2,
+          64,
+          64
+        ]
+      }
+    ]
+  },
+  "cuda_kernels": {
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "nvrtc": "12.8",
+    "warmup_runs": 10,
+    "timed_runs": 100,
+    "results": [
+      {
+        "method": "matmul_naive",
+        "shape": "512 \u00d7 512 \u00d7 512",
+        "milliseconds": 0.19955392837524413,
+        "max_abs_error": 9.918212890625e-05
+      },
+      {
+        "method": "matmul_tiled",
+        "shape": "512 \u00d7 512 \u00d7 512",
+        "milliseconds": 0.1442966365814209,
+        "max_abs_error": 9.918212890625e-05
+      },
+      {
+        "method": "pytorch_cuda_matmul",
+        "shape": "512 \u00d7 512 \u00d7 512",
+        "milliseconds": 0.03154560089111328,
+        "max_abs_error": 6.103515625e-05
+      },
+      {
+        "method": "attention_with_projection",
+        "shape": "2 \u00d7 4 \u00d7 320 \u00d7 16, output width 64",
+        "milliseconds": 0.30152383804321287,
+        "max_abs_error": 3.814697265625e-06
+      },
+      {
+        "method": "pytorch_cuda_attention_with_projection",
+        "shape": "2 \u00d7 4 \u00d7 320 \u00d7 16, output width 64",
+        "milliseconds": 0.05596928119659424,
+        "max_abs_error": 6.67572021484375e-06
+      },
+      {
+        "method": "rowwise_softmax",
+        "shape": "128 \u00d7 257",
+        "milliseconds": 0.007048000097274781,
+        "max_abs_error": 9.313225746154785e-09
       }
     ]
   }

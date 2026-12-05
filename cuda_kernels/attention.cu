@@ -46,7 +46,7 @@ __global__ void causal_softmax_kernel(
     int key_len
 ) {
     const int batchHead = blockIdx.x;
-    const int row = threadIdx.x;
+    const int row = blockIdx.y * blockDim.x + threadIdx.x;
     if (batchHead >= batch * heads || row >= query_len) {
         return;
     }
@@ -164,7 +164,8 @@ void launch_attention_pipeline(
     qk_matmul_kernel<<<qkGrid, qkBlock, 0, stream>>>(q, k, scores, batch, heads, query_len, key_len, head_dim, scale);
 
     dim3 softmaxBlock(256);
-    causal_softmax_kernel<<<batch * heads, softmaxBlock, 0, stream>>>(
+    dim3 softmaxGrid(batch * heads, (query_len + softmaxBlock.x - 1) / softmaxBlock.x);
+    causal_softmax_kernel<<<softmaxGrid, softmaxBlock, 0, stream>>>(
         scores, attention, batch, heads, query_len, key_len
     );
 

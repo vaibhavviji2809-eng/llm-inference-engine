@@ -62,3 +62,22 @@ Artifacts:
 - `benchmarks/results/latest_report.md`
 
 The consolidated batching section includes cache-aware metadata such as average batch size, cache rebuilds, and serial-vs-batched speedup.
+
+### GPU results with NVRTC
+
+On an NVIDIA GPU with a compatible CUDA-enabled PyTorch build, install the matching
+CuPy package and toolkit headers. For CUDA 12:
+
+```powershell
+py -m pip install "cupy-cuda12x[ctk]"
+py -m scripts.generate_benchmark_report --cuda-kernels
+```
+
+If CuPy cannot find the CUDA headers on Windows, set `CUDA_PATH` to the toolkit
+directory containing `include\cuda_runtime.h`. For pip-installed headers, this is
+the Python environment's `Lib\site-packages\nvidia\cuda_runtime` directory.
+
+The optional section compiles the repository's device functions with NVRTC and
+launches them through CuPy. Timings exclude host transfers and compilation.
+The native PowerShell harnesses exercise the C++ launch wrappers and require
+`nvcc` and a supported host compiler.

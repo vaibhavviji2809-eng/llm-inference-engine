@@ -50,9 +50,8 @@ Latest additions:
 - attention benchmark entry point plus CUDA benchmark harness
 - dashboard metrics for cache hits and VRAM visibility
 
-Current machine limitation:
-
-- the local environment is CPU-only, so CUDA kernels are implemented but the real GPU benchmark numbers still need to be collected on a CUDA-enabled machine with `nvcc`
+The benchmark report includes measured CUDA kernel timings and PyTorch GPU baselines
+from an RTX 5070. The demo checkpoint and the Python model benchmarks run on CPU.
 
 ## What's Inside
 
@@ -73,12 +72,12 @@ llm-inference-engine/
 
 High-signal folders:
 
-- [transformer](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/transformer): from-scratch decoder model, attention, LayerNorm, feed-forward blocks
-- [kv_cache](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/kv_cache): cache objects and incremental decode support
-- [quantization](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/quantization): FP16 and INT8 conversion helpers
-- [cuda_kernels](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/cuda_kernels): handwritten CUDA kernels
-- [server/app](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/server/app): inference runtime and API surface
-- [benchmarks](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/benchmarks): benchmark harnesses and result templates
+- [transformer](transformer): from-scratch decoder model, attention, LayerNorm, feed-forward blocks
+- [kv_cache](kv_cache): cache objects and incremental decode support
+- [quantization](quantization): FP16 and INT8 conversion helpers
+- [cuda_kernels](cuda_kernels): handwritten CUDA kernels
+- [server/app](server/app): inference runtime and API surface
+- [benchmarks](benchmarks): benchmark harnesses and result templates
 
 ## Implemented Features
 
@@ -106,7 +105,7 @@ Implementation constraints:
 - incremental decode path
 - cache vs full-recompute benchmark
 
-Example benchmark result from this machine:
+Example from an earlier CPU run:
 
 - full recompute: about `95.80 tokens/sec`
 - KV cache: about `300.32 tokens/sec`
@@ -117,7 +116,7 @@ Example benchmark result from this machine:
 - FP16 model copy
 - INT8 weight-only quantization
 
-Example benchmark result from this machine:
+Example from an earlier CPU run:
 
 - FP32: `0.2656 MiB`, `341.06 tokens/sec`
 - FP16: `0.1328 MiB`, `173.05 tokens/sec`
@@ -141,7 +140,7 @@ Example benchmark result from this machine:
 - consolidated JSON benchmark export
 - consolidated Markdown benchmark report
 - benchmark artifacts written under `benchmarks/results/`
-- latest local benchmark snapshot: [latest_report.md](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/benchmarks/results/latest_report.md)
+- latest local benchmark snapshot: [latest_report.md](benchmarks/results/latest_report.md)
 
 ## Quick Start
 
@@ -209,23 +208,19 @@ curl -X POST http://127.0.0.1:8000/generate \
 
 ## Limitations Right Now
 
-- the toy tokenizer only supports characters seen in [data/tiny_corpus.txt](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/data/tiny_corpus.txt)
+- the toy tokenizer only supports characters seen in [data/tiny_corpus.txt](data/tiny_corpus.txt)
 - the current checkpoint is intentionally tiny and is meant for architecture experimentation, not model quality
-- CUDA benchmark numbers still need to be collected on a machine with `nvcc` and an NVIDIA runtime
 - the repository is otherwise phase-complete for the current scope
 
 ## Roadmap
 
-The near-term roadmap is in [docs/roadmap.md](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/docs/roadmap.md).
+The near-term roadmap is in [docs/roadmap.md](docs/roadmap.md).
 
-Current focus:
-
-1. Capture real CUDA benchmark numbers on a GPU machine.
-2. Compare the full stack against PyTorch, TensorRT, and vLLM on real hardware.
-3. Extend the reporting layer with those measured numbers once available.
+The current benchmark scope covers the handwritten kernels and equivalent PyTorch GPU
+operations. Full-stack TensorRT and vLLM comparisons are follow-up experiments.
 
 ## Documentation
 
-- [Architecture Notes](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/docs/architecture.md)
-- [Roadmap](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/docs/roadmap.md)
-- [Blog Draft: Building a Transformer From Scratch](C:/Users/vaibh/Documents/Codex/2026-05-30/lets-do-a-huge-project/docs/blog/part1_transformer_from_scratch.md)
+- [Architecture Notes](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Blog Draft: Building a Transformer From Scratch](docs/blog/part1_transformer_from_scratch.md)
