@@ -51,7 +51,27 @@ Latest additions:
 - dashboard metrics for cache hits and VRAM visibility
 
 The benchmark report includes measured CUDA kernel timings and PyTorch GPU baselines
-from an RTX 5070. The demo checkpoint and the Python model benchmarks run on CPU.
+from an RTX 5070 Laptop GPU. The bundled checkpoint, CLI generation, and FastAPI
+inference run on CPU. The CUDA benchmark harness runs the handwritten kernels on GPU.
+
+## Benchmark Results
+
+Mean GPU time over 100 measured runs after 10 warmup runs on an RTX 5070 Laptop GPU
+with NVRTC 12.8. All outputs passed numerical checks against NumPy or PyTorch CPU
+references.
+
+| Workload | Implementation | Mean time |
+| --- | --- | ---: |
+| FP32 matmul, 512 × 512 × 512 | Naive CUDA | 0.1996 ms |
+| FP32 matmul, 512 × 512 × 512 | Tiled CUDA | 0.1443 ms |
+| FP32 matmul, 512 × 512 × 512 | PyTorch CUDA | 0.0315 ms |
+| Causal attention with output projection, 320 tokens | Handwritten CUDA | 0.3015 ms |
+| Causal attention with output projection, 320 tokens | PyTorch CUDA | 0.0560 ms |
+| Row-wise softmax, 128 × 257 | Handwritten CUDA | 0.0070 ms |
+
+The tiled kernel was 1.38× as fast as the naive kernel at this matrix size.
+The [full report](benchmarks/results/latest_report.md) includes workload shapes,
+numerical errors, CPU decoding results, and batching metrics. [Raw JSON](benchmarks/results/latest_report.json)
 
 ## What's Inside
 
@@ -105,10 +125,8 @@ Implementation constraints:
 - incremental decode path
 - cache vs full-recompute benchmark
 
-Example from an earlier CPU run:
-
-- full recompute: about `95.80 tokens/sec`
-- KV cache: about `300.32 tokens/sec`
+The latest CPU run measured 2,057 tokens/sec with full recomputation and 2,033
+tokens/sec with the KV cache, using 16 generated tokens per request.
 
 ### Quantization
 
@@ -116,11 +134,8 @@ Example from an earlier CPU run:
 - FP16 model copy
 - INT8 weight-only quantization
 
-Example from an earlier CPU run:
-
-- FP32: `0.2656 MiB`, `341.06 tokens/sec`
-- FP16: `0.1328 MiB`, `173.05 tokens/sec`
-- INT8: `0.0709 MiB`, `251.84 tokens/sec`
+In the latest CPU run, INT8 weight-only quantization reduced estimated model
+storage from 0.2656 MiB (FP32) to 0.0709 MiB. FP16 used 0.1328 MiB.
 
 ### Server
 
@@ -150,16 +165,23 @@ Install Python dependencies:
 py -m pip install -r requirements.txt
 ```
 
-Train the tiny demo model:
+Run greedy inference with the bundled checkpoint:
 
-```bash
-py scripts/train_tiny_transformer.py --steps 250 --prompt Hello
+```powershell
+py scripts/generate.py --prompt Hello --sample-tokens 20 --temperature 0.0
 ```
 
-Generate text:
+Expected output from the bundled checkpoint:
 
-```bash
-py scripts/generate.py --prompt Hello --temperature 0.0
+```text
+Hello how are you.
+Hello
+```
+
+To train a fresh demo checkpoint:
+
+```powershell
+py scripts/train_tiny_transformer.py --steps 250 --prompt Hello
 ```
 
 Benchmark KV cache:
@@ -191,6 +213,18 @@ Generate a consolidated benchmark report:
 ```bash
 py scripts/generate_benchmark_report.py
 ```
+
+To include the handwritten CUDA kernels and PyTorch GPU baselines, use a
+CUDA-enabled PyTorch build and install CuPy with headers matching your CUDA
+version. For CUDA 12:
+
+```powershell
+py -m pip install "cupy-cuda12x[ctk]"
+py -m scripts.generate_benchmark_report --cuda-kernels
+```
+
+See the [benchmark setup](benchmarks/README.md#gpu-results-with-nvrtc) for
+Windows header configuration and the native `nvcc` harnesses.
 
 Run the FastAPI server:
 
